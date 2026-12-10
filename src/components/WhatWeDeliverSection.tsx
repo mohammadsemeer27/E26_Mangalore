@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
@@ -15,7 +16,7 @@ interface OfferingCard {
   id: string;
   title: string;
   description: string;
-  tiltClass: string;
+  tiltDeg: number;
   color: string;
   studyId: string;
   glyph: 'web' | 'erp' | 'mobile' | 'ai' | 'cloud' | 'design' | 'growth';
@@ -27,7 +28,7 @@ const ROW_1_CARDS: OfferingCard[] = [
     title: 'Website Development',
     description:
       'Need a digital headquarters built for speed? We engineer SEO-ready React & Next.js sites with sub-second loads and clear enquiry funnels.',
-    tiltClass: 'md:-rotate-[1.4deg]',
+    tiltDeg: -1.4,
     color: '#0ea5e9',
     studyId: 'cleanpro-platform',
     glyph: 'web',
@@ -37,7 +38,7 @@ const ROW_1_CARDS: OfferingCard[] = [
     title: 'Software & ERP',
     description:
       'Replace fragile spreadsheets with custom POS, billing, inventory, and workflow software engineered around how your business operates.',
-    tiltClass: 'md:rotate-[0.9deg]',
+    tiltDeg: 0.9,
     color: '#10b981',
     studyId: 'mmart-pos',
     glyph: 'erp',
@@ -47,7 +48,7 @@ const ROW_1_CARDS: OfferingCard[] = [
     title: 'Mobile App Development',
     description:
       'Android, iOS, Flutter, and React Native apps crafted for daily reliability — from digital menus to live Google Play & App Store launches.',
-    tiltClass: 'md:-rotate-[1deg]',
+    tiltDeg: -1.0,
     color: '#8b5cf6',
     studyId: 'tawakkal-app',
     glyph: 'mobile',
@@ -57,7 +58,7 @@ const ROW_1_CARDS: OfferingCard[] = [
     title: 'AI & Automation',
     description:
       '24/7 WhatsApp Business AI assistants, smart IVR calling, and custom LLM workflows that answer and qualify leads round-the-clock.',
-    tiltClass: 'md:rotate-[1.3deg]',
+    tiltDeg: 1.3,
     color: '#eab308',
     studyId: 'floriva-ai',
     glyph: 'ai',
@@ -70,7 +71,7 @@ const ROW_2_CARDS: OfferingCard[] = [
     title: 'Cloud & DevOps',
     description:
       'Zero-downtime AWS, Vercel, and Docker architectures built to scale smoothly with your users, orders, and API integrations.',
-    tiltClass: 'md:-rotate-[1.2deg]',
+    tiltDeg: -1.2,
     color: '#10b981',
     studyId: 'alfiya-webapp',
     glyph: 'cloud',
@@ -80,7 +81,7 @@ const ROW_2_CARDS: OfferingCard[] = [
     title: 'UI/UX & Brand Systems',
     description:
       'First we map the user journey. Then we craft crisp interfaces and cohesive visual systems designed to turn visitors into customers.',
-    tiltClass: 'md:rotate-[0.8deg]',
+    tiltDeg: 0.8,
     color: '#8b5cf6',
     studyId: 'lamiya-alkhaleej',
     glyph: 'design',
@@ -90,7 +91,7 @@ const ROW_2_CARDS: OfferingCard[] = [
     title: 'SEO & Digital Growth',
     description:
       'Local SEO across Mangalore & Bangalore paired with precision Google & Meta Ads so your platform drives measurable revenue.',
-    tiltClass: 'md:-rotate-[1.1deg]',
+    tiltDeg: -1.1,
     color: '#0ea5e9',
     studyId: 'almirath-brightleaf',
     glyph: 'growth',
@@ -274,33 +275,78 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
     }
   };
 
-  const renderCard = (card: OfferingCard) => (
-    <button
-      key={card.id}
-      type="button"
-      onClick={() => handleCardClick(card.studyId)}
-      className={`e26-offer-card group flex min-h-[360px] flex-col justify-between rounded-3xl border border-zinc-800/90 bg-zinc-950/95 p-8 text-left transition-all duration-300 hover:z-10 hover:rotate-0 hover:-translate-y-2 hover:border-zinc-500 hover:bg-zinc-900/95 sm:min-h-[410px] sm:p-9 ${card.tiltClass}`}
-    >
-      <div>
-        <div className="mb-7">
-          <GeometricGlyph glyph={card.glyph} color={card.color} />
-        </div>
+  const renderCard = (card: OfferingCard, index: number) => {
+    const floatAmplitude = index % 2 === 0 ? -11 : -8;
+    const floatDuration = 3.8 + (index % 4) * 0.55;
+    const floatDelay = index * 0.35;
+    const sway = index % 2 === 0 ? 0.55 : -0.55;
 
-        <h3 className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white sm:text-[1.7rem]">
-          {card.title}
-        </h3>
+    return (
+      <div key={card.id} className="e26-offer-card h-full">
+        <motion.div
+          className="relative h-full will-change-transform hover:z-20"
+          animate={{
+            y: [0, floatAmplitude, 0],
+            rotate: [card.tiltDeg - sway, card.tiltDeg + sway, card.tiltDeg - sway],
+          }}
+          transition={{
+            duration: floatDuration,
+            delay: floatDelay,
+            repeat: Infinity,
+            ease: 'easeInOut',
+          }}
+          whileHover={{
+            y: -16,
+            rotate: 0,
+            scale: 1.025,
+            transition: { type: 'spring', stiffness: 260, damping: 18 },
+          }}
+          whileTap={{ scale: 0.99 }}
+        >
+          <button
+            type="button"
+            onClick={() => handleCardClick(card.studyId)}
+            className="group relative flex h-full min-h-[360px] w-full flex-col justify-between overflow-hidden rounded-3xl border border-zinc-800/90 bg-zinc-950/95 p-8 text-left shadow-[0_18px_45px_-18px_rgba(0,0,0,0.85)] transition-colors duration-300 hover:z-10 hover:border-zinc-500 hover:bg-zinc-900/95 sm:min-h-[410px] sm:p-9"
+          >
+            {/* Subtle accent glow revealed when floating card is hovered */}
+            <div
+              className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-25"
+              style={{ backgroundColor: card.color }}
+              aria-hidden="true"
+            />
 
-        <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-[1.05rem]">
-          {card.description}
-        </p>
+            <div className="relative z-10">
+              <motion.div
+                className="mb-7 inline-block"
+                animate={{ y: [0, -4, 0] }}
+                transition={{
+                  duration: floatDuration * 0.85,
+                  delay: floatDelay + 0.15,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              >
+                <GeometricGlyph glyph={card.glyph} color={card.color} />
+              </motion.div>
+
+              <h3 className="font-heading text-2xl font-semibold leading-snug tracking-tight text-white sm:text-[1.7rem]">
+                {card.title}
+              </h3>
+
+              <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base lg:text-[1.05rem]">
+                {card.description}
+              </p>
+            </div>
+
+            <div className="relative z-10 mt-8 inline-flex items-center gap-2 text-sm font-semibold text-zinc-200 transition-colors group-hover:text-green-400 sm:text-base">
+              <span>View Project</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </div>
+          </button>
+        </motion.div>
       </div>
-
-      <div className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-zinc-200 transition-colors group-hover:text-green-400 sm:text-base">
-        <span>View Project</span>
-        <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-      </div>
-    </button>
-  );
+    );
+  };
 
   return (
     <section
@@ -328,23 +374,23 @@ export const WhatWeDeliverSection: React.FC<WhatWeDeliverSectionProps> = ({
         </div>
       </div>
 
-      {/* SCROLL BEAT 2: 4 Large Tilted Cards */}
+      {/* SCROLL BEAT 2: 4 Large Tilted Floating Cards */}
       <div
         ref={row1Ref}
         className="mx-auto flex w-full max-w-[92rem] items-center justify-center pb-14 pt-4"
       >
         <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {ROW_1_CARDS.map(renderCard)}
+          {ROW_1_CARDS.map((card, index) => renderCard(card, index))}
         </div>
       </div>
 
-      {/* SCROLL BEAT 3: 3 Large Centered Tilted Cards */}
+      {/* SCROLL BEAT 3: 3 Large Centered Tilted Floating Cards */}
       <div
         ref={row2Ref}
         className="mx-auto flex w-full max-w-6xl items-center justify-center pt-4"
       >
         <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {ROW_2_CARDS.map(renderCard)}
+          {ROW_2_CARDS.map((card, index) => renderCard(card, index + ROW_1_CARDS.length))}
         </div>
       </div>
     </section>

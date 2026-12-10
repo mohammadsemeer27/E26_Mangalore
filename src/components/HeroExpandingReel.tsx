@@ -60,10 +60,15 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
     };
 
     measure();
+    const rafId = window.requestAnimationFrame(measure);
+    document.fonts?.ready?.then(measure);
+
     const ro = new ResizeObserver(measure);
     if (stickyRef.current) ro.observe(stickyRef.current);
+    if (slotRef.current) ro.observe(slotRef.current);
     window.addEventListener('resize', measure);
     return () => {
+      window.cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
@@ -166,52 +171,53 @@ export const HeroExpandingReel: React.FC<HeroExpandingReelProps> = ({
           <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-center px-5 sm:px-8">
             {/* Row 1: Code */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: 'easeOut' }}
               style={{ x: codeWordX }}
               className="flex w-full items-start justify-center md:justify-start md:pl-16 lg:pl-24"
             >
               <div className="inline-flex items-start">
-                <h1 className="font-heading text-[clamp(3.3rem,10.5vw,8rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
+                <h1 className="font-heading text-[clamp(2.9rem,9.5vw,7.5rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
                   Code
                 </h1>
                 <span className="ml-2 mt-2 h-3.5 w-3.5 rounded-[4px] bg-green-500 sm:h-4 sm:w-4" />
               </div>
             </motion.div>
 
-            {/* Row 2: [Video Box Slot] + Scale */}
-            <motion.div
-              initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: 'easeOut' }}
-              className="my-3 flex w-full flex-col-reverse items-center justify-center gap-4 md:my-2 md:flex-row md:gap-8 lg:gap-10"
-            >
+            {/* Row 2: [Video Box Slot] + Scale (no initial y transform so slotRef never shifts low) */}
+            <div className="my-4 flex w-full flex-col-reverse items-center justify-center gap-4 md:my-5 md:flex-row md:gap-8 lg:gap-10">
               {/* Exact placeholder slot that the expanding video box starts from */}
               <div
                 ref={slotRef}
-                className="h-[155px] w-[260px] shrink-0 rounded-2xl sm:h-[185px] sm:w-[310px] md:h-[205px] md:w-[345px]"
+                className="h-[150px] w-[250px] shrink-0 rounded-2xl sm:h-[175px] sm:w-[300px] md:h-[195px] md:w-[335px]"
                 aria-hidden="true"
               />
 
-              <motion.div style={{ x: scaleWordX }} className="inline-flex items-start">
-                <span className="font-heading text-[clamp(3.3rem,10.5vw,8rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
+              <motion.div
+                initial={{ opacity: 0, x: 16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
+                style={{ x: scaleWordX }}
+                className="inline-flex items-start"
+              >
+                <span className="font-heading text-[clamp(2.9rem,9.5vw,7.5rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
                   Scale
                 </span>
                 <span className="ml-2 mt-2 h-3.5 w-3.5 rounded-[4px] bg-sky-500 sm:h-4 sm:w-4" />
               </motion.div>
-            </motion.div>
+            </div>
 
             {/* Row 3: Ship */}
             <motion.div
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
+              transition={{ duration: 0.65, delay: 0.18, ease: 'easeOut' }}
               style={{ y: shipWordY }}
               className="flex w-full items-start justify-center md:justify-start md:pl-36 lg:pl-52"
             >
               <div className="inline-flex items-start">
-                <span className="font-heading text-[clamp(3.3rem,10.5vw,8rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
+                <span className="font-heading text-[clamp(2.9rem,9.5vw,7.5rem)] font-medium leading-[0.9] tracking-[-0.04em] text-zinc-950">
                   Ship
                 </span>
                 <span className="ml-2 mt-2 h-3.5 w-3.5 rounded-[4px] bg-amber-400 sm:h-4 sm:w-4" />

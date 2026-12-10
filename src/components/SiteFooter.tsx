@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Send,
 } from 'lucide-react';
+import { SERVICE_CATEGORIES } from '../data/servicesData';
 
 interface SiteFooterProps {
   onDarkActiveChange?: (isDark: boolean) => void;
@@ -20,18 +21,9 @@ const EXPLORE_LINKS = [
   { label: 'Our Story', href: '#our-story' },
   { label: 'Brands & Systems', href: '#brands-work' },
   { label: 'Featured Builds', href: '#featured-work' },
-  { label: 'What We Deliver', href: '#what-we-deliver' },
+  { label: 'Services Directory', href: '#/services' },
+  { label: 'Careers & Training', href: '#/careers' },
   { label: 'Global Hubs', href: '#locations' },
-];
-
-const CAPABILITY_LINKS = [
-  'Website Development',
-  'Software & ERP Systems',
-  'Mobile App Development',
-  'AI & Automation',
-  'Cloud & DevOps',
-  'UI/UX & Brand Systems',
-  'SEO & Digital Growth',
 ];
 
 const SOCIAL_LINKS = [
@@ -368,13 +360,13 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({ onDarkActiveChange }) =>
               Capabilities
             </p>
             <ul className="mt-5 space-y-3.5 text-base">
-              {CAPABILITY_LINKS.map((cap) => (
-                <li key={cap}>
+              {SERVICE_CATEGORIES.map((cap) => (
+                <li key={cap.id}>
                   <a
-                    href="#what-we-deliver"
+                    href={`#/services/${cap.slug}`}
                     className="text-zinc-300 transition-colors hover:text-green-400"
                   >
-                    {cap}
+                    {cap.title}
                   </a>
                 </li>
               ))}

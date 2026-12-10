@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 interface NavbarProps {
   onAction?: (key: string) => void;
+  activeRouteKey?: string;
   hidden?: boolean;
   dark?: boolean;
 }
@@ -22,6 +23,7 @@ const OTHERS_SUBMENU = [
 
 export const Navbar: React.FC<NavbarProps> = ({
   onAction,
+  activeRouteKey,
   hidden = false,
   dark = false,
 }) => {
@@ -33,6 +35,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [activeKey, setActiveKey] = useState<string>('');
   const dropdownRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
+
+  const effectiveActiveKey = activeRouteKey ?? activeKey;
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
@@ -81,12 +85,14 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const handleNavClick = (key: string) => {
-    setActiveKey(key);
+    setActiveKey(key === 'home' ? '' : key);
     setOthersOpen(false);
     setMobileOpen(false);
     onAction?.(key);
   };
 
+  const isServicesActive =
+    effectiveActiveKey === 'services' || effectiveActiveKey.startsWith('service:');
   const isHidden = hidden || (scrollingDown && !mobileOpen);
 
   return (
@@ -106,7 +112,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Brand Logo */}
           <a
             href="#hero"
-            onClick={() => setActiveKey('')}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('home');
+            }}
             className="group flex items-center gap-2.5"
           >
             <div
@@ -141,22 +150,28 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Center Navigation: Services, Careers, Our Work, About, Others */}
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
-            {PRIMARY_LINKS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => handleNavClick(item.key)}
-                className={`text-sm font-medium transition-colors ${
-                  activeKey === item.key
-                    ? 'text-green-500 font-semibold'
-                    : dark
-                    ? 'text-zinc-300 hover:text-white'
-                    : 'text-zinc-600 hover:text-zinc-950'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+            {PRIMARY_LINKS.map((item) => {
+              const active =
+                item.key === 'services'
+                  ? isServicesActive
+                  : effectiveActiveKey === item.key;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => handleNavClick(item.key)}
+                  className={`text-sm font-medium transition-colors ${
+                    active
+                      ? 'text-green-500 font-semibold'
+                      : dark
+                      ? 'text-zinc-300 hover:text-white'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
 
             {/* Others Dropdown (Blogs, Contacts) */}
             <div
@@ -171,7 +186,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-expanded={othersOpen}
                 aria-haspopup="menu"
                 className={`inline-flex items-center gap-1 text-sm font-medium transition-colors ${
-                  activeKey === 'blogs' || activeKey === 'contacts' || othersOpen
+                  effectiveActiveKey === 'blogs' ||
+                  effectiveActiveKey === 'contacts' ||
+                  othersOpen
                     ? dark
                       ? 'text-white'
                       : 'text-zinc-950'

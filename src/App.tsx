@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroExpandingReel } from './components/HeroExpandingReel';
 import { MilestonesSection } from './components/MilestonesSection';
@@ -10,11 +10,55 @@ import { WhatWeDeliverSection } from './components/WhatWeDeliverSection';
 import { RecognitionDeckSection } from './components/RecognitionDeckSection';
 import { LocationsSection } from './components/LocationsSection';
 import { VisibilitySpreadSection } from './components/VisibilitySpreadSection';
+import { ServicesPage } from './components/ServicesPage';
+import { CareersPage } from './components/CareersPage';
+import { TrainingPage } from './components/TrainingPage';
 import { SiteFooter } from './components/SiteFooter';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CaseStudy } from './data/e26Data';
+import { SERVICE_CATEGORIES } from './data/servicesData';
+import { SchoolId, TRAINING_SCHOOLS } from './data/careersData';
+
+interface AppRoute {
+  view: 'home' | 'services' | 'careers' | 'training';
+  slug: string | null;
+  school?: SchoolId | null;
+  careersFocus?: 'internship' | 'hiring' | null;
+}
+
+const parseHashRoute = (hash: string): AppRoute => {
+  if (hash === '#/careers/training' || hash === '#/careers/training/') {
+    return { view: 'training', slug: null, school: null };
+  }
+  if (hash.startsWith('#/careers/training/')) {
+    const rawSchool = hash.slice('#/careers/training/'.length).replace(/\/+$/, '') as SchoolId;
+    const valid = TRAINING_SCHOOLS.some((s) => s.id === rawSchool);
+    return { view: 'training', slug: null, school: valid ? rawSchool : null };
+  }
+  if (hash === '#/careers/internship') {
+    return { view: 'careers', slug: null, careersFocus: 'internship' };
+  }
+  if (hash === '#/careers/hiring') {
+    return { view: 'careers', slug: null, careersFocus: 'hiring' };
+  }
+  if (hash === '#/careers' || hash === '#/careers/') {
+    return { view: 'careers', slug: null, careersFocus: null };
+  }
+  if (hash === '#/services' || hash === '#/services/') {
+    return { view: 'services', slug: null };
+  }
+  if (hash.startsWith('#/services/')) {
+    const rawSlug = hash.slice('#/services/'.length).replace(/\/+$/, '');
+    const valid = SERVICE_CATEGORIES.some((c) => c.slug === rawSlug);
+    return { view: 'services', slug: valid ? rawSlug : null };
+  }
+  return { view: 'home', slug: null };
+};
 
 export function App() {
+  const [route, setRoute] = useState<AppRoute>(() =>
+    parseHashRoute(window.location.hash)
+  );
   const [isFullscreenReel, setIsFullscreenReel] = useState(false);
   const [isReadySectionActive, setIsReadySectionActive] = useState(false);
   const [isDeliverDarkActive, setIsDeliverDarkActive] = useState(false);
@@ -24,14 +68,183 @@ export function App() {
   const [isFooterDarkActive, setIsFooterDarkActive] = useState(false);
   const [selectedStudy, setSelectedStudy] = useState<CaseStudy | null>(null);
 
+  const skipHashScrollRef = React.useRef(false);
+
+  const resetDarkFlags = () => {
+    setIsFullscreenReel(false);
+    setIsReadySectionActive(false);
+    setIsDeliverDarkActive(false);
+    setIsRecognitionDarkActive(false);
+    setIsLocationsWhiteActive(false);
+    setIsVisibilityDarkActive(false);
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash;
+      const next = parseHashRoute(hash);
+      setRoute(next);
+
+      if (skipHashScrollRef.current) {
+        skipHashScrollRef.current = false;
+        return;
+      }
+
+      if (next.view === 'services') {
+        resetDarkFlags();
+        if (next.slug) {
+          window.setTimeout(() => {
+            document
+              .getElementById('valued-services')
+              ?.scrollIntoView({ behavior: 'smooth' });
+          }, 90);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return;
+      }
+
+      if (next.view === 'careers' || next.view === 'training') {
+        resetDarkFlags();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      if (next.view === 'home' && hash && !hash.startsWith('#/')) {
+        const targetId = hash.slice(1);
+        window.setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 80);
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const navigateToServices = (
+    slug: string | null,
+    scrollMode?: 'top' | 'directory'
+  ) => {
+    const targetHash = slug ? `#/services/${slug}` : '#/services';
+    if (window.location.hash !== targetHash) {
+      skipHashScrollRef.current = true;
+      window.location.hash = targetHash;
+    }
+    setRoute({ view: 'services', slug });
+    resetDarkFlags();
+
+    if (scrollMode === 'top') {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else if (scrollMode === 'directory') {
+      window.setTimeout(() => {
+        document
+          .getElementById('valued-services')
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }, 90);
+    }
+  };
+
+  const navigateToCareers = (focus?: 'internship' | 'hiring' | null) => {
+    const targetHash = focus ? `#/careers/${focus}` : '#/careers';
+    if (window.location.hash !== targetHash) {
+      skipHashScrollRef.current = true;
+      window.location.hash = targetHash;
+    }
+    setRoute({ view: 'careers', slug: null, careersFocus: focus ?? null });
+    resetDarkFlags();
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const navigateToTraining = (school?: SchoolId | null) => {
+    const targetHash = school ? `#/careers/training/${school}` : '#/careers/training';
+    if (window.location.hash !== targetHash) {
+      skipHashScrollRef.current = true;
+      window.location.hash = targetHash;
+    }
+    setRoute({ view: 'training', slug: null, school: school ?? null });
+    resetDarkFlags();
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
+  const navigateHomeAndScroll = (sectionId?: string) => {
+    const targetHash = sectionId ? `#${sectionId}` : '#hero';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    setRoute({ view: 'home', slug: null });
+
+    if (sectionId) {
+      window.setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 90);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleNavbarAction = (key: string) => {
+    if (key === 'home') {
+      navigateHomeAndScroll();
+      return;
+    }
+    if (key === 'services') {
+      navigateToServices(null, 'top');
+      return;
+    }
+    if (key.startsWith('service:')) {
+      const slug = key.slice('service:'.length);
+      navigateToServices(slug, 'directory');
+      return;
+    }
+    if (key === 'careers') {
+      navigateToCareers(null);
+      return;
+    }
+    if (key === 'our-work') {
+      navigateHomeAndScroll('featured-work');
+      return;
+    }
+    if (key === 'about') {
+      navigateHomeAndScroll('our-story');
+      return;
+    }
+    if (key === 'contacts' || key === 'start-a-build') {
+      document.getElementById('footer')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (key === 'blogs') {
+      navigateToTraining(null);
+      window.setTimeout(() => {
+        document.getElementById('training-blogs')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+  };
+
+  const activeRouteKey =
+    route.view === 'services'
+      ? route.slug
+        ? `service:${route.slug}`
+        : 'services'
+      : route.view === 'careers' || route.view === 'training'
+      ? 'careers'
+      : '';
+
   const hideNavbar =
-    isFullscreenReel ||
-    isReadySectionActive ||
-    (isLocationsWhiteActive && isRecognitionDarkActive);
+    route.view === 'training' ||
+    (route.view === 'home' &&
+      (isFullscreenReel ||
+        isReadySectionActive ||
+        (isLocationsWhiteActive && isRecognitionDarkActive)));
+
   const darkNavbar =
-    isVisibilityDarkActive ||
-    isFooterDarkActive ||
-    ((isDeliverDarkActive || isRecognitionDarkActive) && !isLocationsWhiteActive);
+    route.view === 'services' || route.view === 'careers'
+      ? isFooterDarkActive
+      : route.view === 'training'
+      ? true
+      : isVisibilityDarkActive ||
+        isFooterDarkActive ||
+        ((isDeliverDarkActive || isRecognitionDarkActive) && !isLocationsWhiteActive);
 
   return (
     <div
@@ -39,32 +252,74 @@ export function App() {
         hideNavbar || darkNavbar ? 'bg-black text-white' : 'bg-white text-zinc-950'
       }`}
     >
-      <Navbar hidden={hideNavbar} dark={darkNavbar} />
+      {route.view !== 'training' && (
+        <Navbar
+          onAction={handleNavbarAction}
+          activeRouteKey={activeRouteKey}
+          hidden={hideNavbar}
+          dark={darkNavbar}
+        />
+      )}
 
-      <main>
-        <HeroExpandingReel onFullscreenChange={setIsFullscreenReel} />
-        <MilestonesSection />
-        <StoryHorizontalSection />
-        <BrandsMarqueeSection />
-        <FeaturedWorkStackSection darkBg={isReadySectionActive} />
-        <ReadyToScaleSection onActiveChange={setIsReadySectionActive} />
-        <WhatWeDeliverSection
-          onDarkActiveChange={setIsDeliverDarkActive}
-          onSelectCaseStudy={(study) => setSelectedStudy(study)}
-        />
-        <RecognitionDeckSection
-          onDarkActiveChange={setIsRecognitionDarkActive}
-          lightBg={isLocationsWhiteActive}
-        />
-        <LocationsSection
-          onWhiteActiveChange={setIsLocationsWhiteActive}
-          darkBelow={isVisibilityDarkActive}
-        />
-        <VisibilitySpreadSection
-          onDarkActiveChange={setIsVisibilityDarkActive}
-          onSelectCaseStudy={(study) => setSelectedStudy(study)}
-        />
-      </main>
+      {route.view === 'training' ? (
+        <main>
+          <TrainingPage
+            initialSchool={route.school ?? null}
+            onSelectSchoolRoute={(school) => {
+              const targetHash = school ? `#/careers/training/${school}` : '#/careers/training';
+              if (window.location.hash !== targetHash) {
+                skipHashScrollRef.current = true;
+                window.location.hash = targetHash;
+              }
+              setRoute({ view: 'training', slug: null, school });
+            }}
+            onBackToCareers={() => navigateToCareers(null)}
+            onNavigateHiring={() => navigateToCareers('hiring')}
+          />
+        </main>
+      ) : route.view === 'careers' ? (
+        <main>
+          <CareersPage
+            initialFocus={route.careersFocus ?? null}
+            onOpenTraining={(school) => navigateToTraining(school ?? null)}
+            onBackHome={() => navigateHomeAndScroll()}
+          />
+        </main>
+      ) : route.view === 'services' ? (
+        <main>
+          <ServicesPage
+            selectedSlug={route.slug}
+            onSelectService={(slug) => navigateToServices(slug)}
+            onBackHome={() => navigateHomeAndScroll()}
+            onSelectCaseStudy={(study) => setSelectedStudy(study)}
+          />
+        </main>
+      ) : (
+        <main>
+          <HeroExpandingReel onFullscreenChange={setIsFullscreenReel} />
+          <MilestonesSection />
+          <StoryHorizontalSection />
+          <BrandsMarqueeSection />
+          <FeaturedWorkStackSection darkBg={isReadySectionActive} />
+          <ReadyToScaleSection onActiveChange={setIsReadySectionActive} />
+          <WhatWeDeliverSection
+            onDarkActiveChange={setIsDeliverDarkActive}
+            onSelectCaseStudy={(study) => setSelectedStudy(study)}
+          />
+          <RecognitionDeckSection
+            onDarkActiveChange={setIsRecognitionDarkActive}
+            lightBg={isLocationsWhiteActive}
+          />
+          <LocationsSection
+            onWhiteActiveChange={setIsLocationsWhiteActive}
+            darkBelow={isVisibilityDarkActive}
+          />
+          <VisibilitySpreadSection
+            onDarkActiveChange={setIsVisibilityDarkActive}
+            onSelectCaseStudy={(study) => setSelectedStudy(study)}
+          />
+        </main>
+      )}
 
       <SiteFooter onDarkActiveChange={setIsFooterDarkActive} />
 
