@@ -16,8 +16,8 @@ const SERVICE_IMAGE_MAP: Record<string, string> = {
   'mobile-app-development': '/images/services/mob_flutter.jpg',
   'e-commerce-development': '/images/services/web_ecommerce.jpg',
   'web-application-development': '/images/services/web_portals.jpg',
-  'enterprise-software-solutions': '/images/services/erp_dashboards.jpg',
-  'erp-crm-development': '/images/services/erp_inventory.jpg',
+  'enterprise-software-solutions': '/images/services/user_enterprise_software.jpg',
+  'erp-crm-development': '/images/services/user_erp_crm.jpg',
   'saas-product-development': '/images/services/user_saas_product.jpg',
   'vulnerability-patching': '/images/services/user_vulnerability_patching.jpg',
 
